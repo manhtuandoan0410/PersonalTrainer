@@ -78,12 +78,14 @@ export default function CalendarPage() {
         {error && <Alert severity="error">{error}</Alert>}
         {loading ? <CircularProgress /> : (
           <>
-            <Button
-              variant="contained"
-              onClick={() => setDialog({ training: null, date: new Date() })}
-            >
-              Add session
-            </Button>
+            <Box sx={{ display: "flex", justifyContent: "flex-end", width: "100%" }}>
+              <Button
+                variant="contained"
+                onClick={() => setDialog({ training: null, date: new Date() })}
+              >
+                Add session
+              </Button>
+            </Box>
             <TrainingCalendar
               trainings={trainings}
               onAdd={(date) => setDialog({ training: null, date })}
