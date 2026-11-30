@@ -86,6 +86,7 @@ export default function CustomerPage() {
           display: "flex",
           justifyContent: "flex-end",
           mb: 2,
+          width: "100%",
         }}
       >
         <Button variant="contained" onClick={handleAddCustomer}>

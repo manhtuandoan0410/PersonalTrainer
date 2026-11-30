@@ -95,7 +95,7 @@ export default function TrainingPage() {
         <CircularProgress />
       ) : (
         <>
-          <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 2 }}>
+          <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 2, width: "100%" }}>
             <Button variant="contained" onClick={() => setOpen(true)}>
               Add Training
             </Button>
