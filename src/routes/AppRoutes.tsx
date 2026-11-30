@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 
 import MainLayout from "../components/layout/MainLayout";
+import ProtectedRoute from "./ProtectedRoute";
 
 import Login from "../components/common/Login";
 import DashboardPage from "../pages/DashboardPage";
@@ -16,54 +17,113 @@ import InboxPage from "../pages/InboxPage";
 import ProfilePage from "../pages/ProfilePage";
 
 export default function AppRoutes() {
+  const isLoggedIn =
+    sessionStorage.getItem(
+      "sessionToken"
+    ) !== null;
+
   return (
     <BrowserRouter>
       <Routes>
 
-        {/* Login Page */}
+        {/* Login Page - redirect to dashboard if already logged in */}
 
         <Route
           path="/"
-          element={<Login />}
+          element={
+            isLoggedIn ? (
+              <Navigate
+                to="/dashboard"
+                replace
+              />
+            ) : (
+              <Login />
+            )
+          }
         />
 
         <Route
           path="/login"
-          element={<Login />}
+          element={
+            isLoggedIn ? (
+              <Navigate
+                to="/dashboard"
+                replace
+              />
+            ) : (
+              <Login />
+            )
+          }
         />
 
-        {/* Pages with Sidebar */}
+        {/* Pages with Sidebar - Protected */}
 
         <Route element={<MainLayout />}>
 
           <Route
             path="/dashboard"
-            element={<DashboardPage />}
+            element={
+              <ProtectedRoute
+                element={
+                  <DashboardPage />
+                }
+              />
+            }
           />
 
           <Route
             path="/customers"
-            element={<CustomerPage />}
+            element={
+              <ProtectedRoute
+                element={
+                  <CustomerPage />
+                }
+              />
+            }
           />
 
           <Route
             path="/trainings"
-            element={<TrainingPage />}
+            element={
+              <ProtectedRoute
+                element={
+                  <TrainingPage />
+                }
+              />
+            }
           />
 
           <Route
             path="/calendar"
-            element={<CalendarPage />}
+            element={
+              <ProtectedRoute
+                element={
+                  <CalendarPage />
+                }
+              />
+            }
           />
 
           <Route
             path="/inbox"
-            element={<InboxPage />}
+            element={
+              <ProtectedRoute
+                element={
+                  <InboxPage />
+                }
+              />
+            }
           />
 
           <Route
             path="/profile"
-            element={<ProfilePage />}
+            element={
+              <ProtectedRoute
+                element={
+                  <ProfilePage />
+                }
+              />
+            }
           />
 
         </Route>

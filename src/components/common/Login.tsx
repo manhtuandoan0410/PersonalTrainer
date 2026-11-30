@@ -42,6 +42,13 @@ export default function Login() {
 
     setError("");
 
+    const sessionToken = crypto.randomUUID();
+
+    sessionStorage.setItem(
+      "sessionToken",
+      sessionToken
+    );
+
     sessionStorage.setItem(
       "user",
       JSON.stringify({
@@ -70,8 +77,7 @@ export default function Login() {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        bgcolor:
-          "background.default",
+        bgcolor: "#fafafa",
       }}
     >
       <Paper
@@ -79,6 +85,7 @@ export default function Login() {
         sx={{
           width: 420,
           p: 4,
+          bgcolor: "#ffffff",
         }}
       >
         <Box
