@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, Box, Button, CircularProgress, Typography } from "@mui/material";
 import TrainingTable from "../components/trainings/TrainingTable";
 import TrainingDialog from "../components/trainings/TrainingDialogue";
+import ConfirmDialogue from "../components/common/ConfirmDialogue";
 import {
   addTraining,
   deleteTraining,
@@ -19,6 +20,9 @@ export default function TrainingPage() {
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const [trainingToDelete, setTrainingToDelete] = useState<TrainingInfo | null>(
+    null,
+  );
 
   // Reload the table after a successful add or delete
   const refresh = useCallback(async () => {
@@ -63,15 +67,21 @@ export default function TrainingPage() {
     }
   };
 
-  // Ask for confirmation, delete by id, then reload the table
-  const handleDelete = async (training: TrainingInfo) => {
-    if (!window.confirm("Delete this training?")) return;
+  // Open the confirm dialog; the delete itself runs in confirmDelete
+  const handleDelete = (training: TrainingInfo) => {
+    setTrainingToDelete(training);
+  };
+
+  const confirmDelete = async () => {
+    if (!trainingToDelete) return;
     setError("");
     try {
-      await deleteTraining(training.id);
+      await deleteTraining(trainingToDelete.id);
       await refresh();
     } catch {
       setError("Could not delete or refresh the training. Please retry.");
+    } finally {
+      setTrainingToDelete(null);
     }
   };
 
@@ -104,6 +114,13 @@ export default function TrainingPage() {
           onDelete={async () => {}}
         />
       )}
+      <ConfirmDialogue
+        open={trainingToDelete !== null}
+        title="Delete training"
+        message={`Delete the ${trainingToDelete?.activity ?? ""} session?`}
+        onConfirm={confirmDelete}
+        onCancel={() => setTrainingToDelete(null)}
+      />
     </Box>
   );
 }

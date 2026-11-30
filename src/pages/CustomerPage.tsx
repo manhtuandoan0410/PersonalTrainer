@@ -9,6 +9,7 @@ import {
 
 import CustomerList from "../components/customers/CustomerList";
 import CustomerDialogue from "../components/customers/CustomerDialogue";
+import ConfirmDialogue from "../components/common/ConfirmDialogue";
 
 import type { Customer } from "../customerTypes";
 import type { CustomerFormData } from "../components/customers/CustomerForm";
@@ -19,6 +20,9 @@ export default function CustomerPage() {
   // Bumping refreshKey makes CustomerList reload after add/edit/delete
   const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState("");
+  const [customerToDelete, setCustomerToDelete] = useState<Customer | null>(
+    null,
+  );
 
   // null = "add" mode, a customer = "edit" mode
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
@@ -51,15 +55,23 @@ export default function CustomerPage() {
     }
   };
 
-  // The delete endpoint is the customer's own self link
-  const handleDeleteCustomer = async (customer: Customer) => {
+  // Delete only runs after the user confirms in the dialog
+  const handleDeleteCustomer = (customer: Customer) => {
+    setCustomerToDelete(customer);
+  };
+
+  const confirmDeleteCustomer = async () => {
+    if (!customerToDelete) return;
     try {
-      await deleteCustomer(customer._links.self.href);
+      // The delete endpoint is the customer's own self link
+      await deleteCustomer(customerToDelete._links.self.href);
       setError("");
       setOpen(false);
       setRefreshKey((key) => key + 1);
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setCustomerToDelete(null);
     }
   };
 
@@ -95,6 +107,14 @@ export default function CustomerPage() {
         onClose={() => setOpen(false)}
         onSave={handleSaveCustomer}
         onDelete={handleDeleteCustomer}
+      />
+
+      <ConfirmDialogue
+        open={customerToDelete !== null}
+        title="Delete customer"
+        message={`Are you sure you want to delete ${customerToDelete?.firstname ?? ""} ${customerToDelete?.lastname ?? ""}?`}
+        onConfirm={confirmDeleteCustomer}
+        onCancel={() => setCustomerToDelete(null)}
       />
     </>
   );
